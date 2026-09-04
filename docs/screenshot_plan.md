@@ -1,7 +1,7 @@
 # WeBudget スクリーンショット計画 & ChatGPT編集プロンプト
 
 作成: 2026-07-12 / 用途: App Store スクショ（6.9"iPhone 必須 / 13"iPad 必須）
-関連: [release_checklist.md](release_checklist.md) 2章 / [.skills/08_aso/SKILL.md](../.skills/08_aso/SKILL.md)
+関連: [release_checklist.md](release_checklist.md) 2章 / [.skills/08_aso/SKILL.md](../.skills/skills/08_aso/SKILL.md)
 
 ワークフロー: **①どの画面を撮るか（本書）→ ②実機で撮影 → ③ChatGPTで見出し＋背景を付けて"売れる"体裁に**
 

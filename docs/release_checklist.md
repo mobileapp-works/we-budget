@@ -10,7 +10,7 @@
 > **本リリースで得た知見は `.skills`（`794f961`）の 07_monetization / 08_aso / 09_release に反映済み。**
 
 作成: 2026-07-12 / 対象: App Store 初回リリース v1.0.0（iOS 先行）
-関連: [pre_release_audit.md](pre_release_audit.md)（監査） / [.skills/08_aso/SKILL.md](../.skills/08_aso/SKILL.md) / [.skills/09_release/SKILL.md](../.skills/09_release/SKILL.md)
+関連: [pre_release_audit.md](pre_release_audit.md)（監査） / [.skills/08_aso/SKILL.md](../.skills/skills/08_aso/SKILL.md) / [.skills/09_release/SKILL.md](../.skills/skills/09_release/SKILL.md)
 
 > このファイルが**リリース準備の唯一の進捗表**。このスレッドで1項目ずつ精査 → 状態を更新していく。
 > 状態凡例: ✅ 済 / 🟨 コード済・反映待ち / 🔲 未着手（要作業） / ⏳ ビルド後に確認 / ❓要判断

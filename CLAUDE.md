@@ -18,7 +18,7 @@
 - **ビルド・配信**: EAS Build / EAS Submit
 
 ## 開発フロー
-`.skills/` にフェーズごとのSKILLを格納。番号順に進める。
+`.skills/skills/` にフェーズごとのSKILLを格納（番号順に進める。一覧と読むタイミングは `.skills/skills/INDEX.md`）。番号なしのトリガースキル（backend-integration / coding-standards / security-baseline 等）も同じ場所。
 すべてのSKILLは `.skills/GLOBAL_STANDARDS.md` を前提とする。
 
 ## コマンド
