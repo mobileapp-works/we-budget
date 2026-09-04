@@ -271,6 +271,7 @@ docs/                     # 要件/設計/UI/命名/Supabase手順/テスト計�
 - **既存ユーザー保護のレビュー（データ不整合の再確認）**: 変更は読み取り経路のみ（`listExpenses` は `listExpensesInRange` の薄いラッパ化。SELECT 条件＝pair_id / deleted_at IS NULL / expense_date 範囲 / 日付降順は従来と同一）。`supabase/` migration・書き込み系メソッド・型（`ExpenseInput` 等）は無変更。セルフレビューで直した点: ①`this.listExpensesInRange` → `supabaseBackend.` 明示参照（分割代入でも壊れない）②年モードの「次」が未来月（例: 2025-12→2026-12）に着地しないよう今月へ丸める ③過去月へ移動時に「週」選択が宙に浮かないよう `period` を月へ正規化（state は保持し今月に戻れば週へ復帰）。
 - `src/data/mockBackend.test.ts` 新規（範囲取得の両端包含・月取得との一致・削除除外/降順）。
 - 検証: typecheck 0 errors / **jest 195件を3回連続パス** / lint 0 errors / `expo export --platform ios` 成功 / i18n ja=en 342キー一致。
+- **リリース作業（2026-09-04）**: main へ ff-merge（`3931d47`）→ `eas build --profile production`（build `679b505e` / **v1.0.1 build#22** / 約16分）→ `eas submit --id ... --non-interactive`（1回目は `ascAppId` 未設定で失敗 → iTunes Lookup API で bundle ID から App ID `6783528868` を特定し eas.json に設定 `ca3ddb9` → submission `4b9fb540` 成功）。**ASC へのアップロードまで完了。審査提出（バージョン 1.0.1 作成・ビルド選択・提出）は ASC 画面で手動**。
 
 ## ロードマップ（残作業）
 
