@@ -5,7 +5,7 @@ import type { ExpenseInput, ImageUpload } from '@/data';
 import { queryKeys } from '@/lib/queryClient';
 import { getMonthKey } from '@/utils';
 import { useRequireSession } from './useSession';
-import type { Expense, UUID } from '@/types/models';
+import type { Expense, ISODate, UUID } from '@/types/models';
 
 /** 指定月（既定は今月）の支出一覧を取得する。 */
 export function useExpenses(monthKey: string = getMonthKey()) {
@@ -14,6 +14,17 @@ export function useExpenses(monthKey: string = getMonthKey()) {
     queryKey: queryKeys.expenses(session.pair.id, monthKey),
     queryFn: () => backend.listExpenses(monthKey),
     staleTime: 30 * 1000,
+  });
+}
+
+/** 日付範囲（両端含む）の支出一覧を取得する。年間レポート用。enabled=false で発行を止められる。 */
+export function useExpensesInRange(start: ISODate, end: ISODate, enabled = true) {
+  const session = useRequireSession();
+  return useQuery<Expense[]>({
+    queryKey: queryKeys.expensesInRange(session.pair.id, start, end),
+    queryFn: () => backend.listExpensesInRange(start, end),
+    staleTime: 30 * 1000,
+    enabled,
   });
 }
 

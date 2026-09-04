@@ -577,6 +577,14 @@ export const mockBackend: Backend = {
       .map((e) => ({ ...e }));
   },
 
+  async listExpensesInRange(start, end) {
+    await delay(80);
+    return activeExpenses()
+      .filter((e) => e.expenseDate >= start && e.expenseDate <= end)
+      .sort((a, b) => (a.expenseDate < b.expenseDate ? 1 : -1))
+      .map((e) => ({ ...e }));
+  },
+
   async listSharedExpenses() {
     await delay(80);
     return activeExpenses()

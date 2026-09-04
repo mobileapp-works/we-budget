@@ -1,37 +1,47 @@
 /**
  * レポート画面。カテゴリ別の支出を集計し、割合バーで可視化する。
- * 期間は「月 / 週」を切替（カスタムは将来。MVPは当月データを基に集計）。
+ * 期間は「週 / 月 / 年」を切替。月・週は月切替、年は年切替で対象期間を前後に動かす（週は今月のときのみ直近7日）。
  */
 import React, { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
-import { Screen, Card, EmptyState, StateView, SegmentedControl, CategoryIcon, useCategoryName } from '@/components';
-import { useExpenses, useCategories, useLocale, useRequireSession } from '@/hooks';
+import { Screen, Card, EmptyState, StateView, SegmentedControl, CategoryIcon, MonthSwitcher, useCategoryName } from '@/components';
+import { useExpenses, useExpensesInRange, useCategories, useLocale, useRequireSession } from '@/hooks';
 import { useTheme } from '@/hooks/useTheme';
 import { spacing, typography, radius } from '@/constants';
-import { formatCurrency, formatMonth, getMonthKey, roundMoney } from '@/utils';
+import { formatCurrency, getMonthKey, getYearRange, roundMoney } from '@/utils';
 import type { Category } from '@/types/models';
 
-type Period = 'month' | 'week';
+type Period = 'week' | 'month' | 'year';
 
 export default function ReportScreen() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const locale = useLocale();
   const resolveName = useCategoryName();
   const session = useRequireSession();
   const baseCurrency = session.pair.baseCurrency;
 
-  const [period, setPeriod] = useState<Period>('month');
-  const expensesQuery = useExpenses(getMonthKey());
+  const [rawPeriod, setPeriod] = useState<Period>('month');
+  const [monthKey, setMonthKey] = useState(getMonthKey());
+  const isThisMonth = monthKey === getMonthKey();
+  // 「週」は今月のときだけ有効。過去月に移動したら月集計として扱う（state は保持し、今月に戻れば週に復帰）
+  const period: Period = rawPeriod === 'week' && !isThisMonth ? 'month' : rawPeriod;
+  const isYear = period === 'year';
+
+  // 月・週は月単位のクエリ、年は年範囲のクエリを使う（選択中のものだけ発行）
+  const yearRange = getYearRange(monthKey);
+  const monthQuery = useExpenses(monthKey);
+  const yearQuery = useExpensesInRange(yearRange.start, yearRange.end, isYear);
+  const expensesQuery = isYear ? yearQuery : monthQuery;
   const { data: categories } = useCategories();
 
   const expenses = expensesQuery.data ?? [];
 
-  // 期間で絞り込み（週は直近7日）
+  // 期間で絞り込み（週は直近7日。period は過去月で 'week' にならないよう上で正規化済み）
   const scoped = useMemo(() => {
-    if (period === 'month') return expenses;
+    if (period !== 'week') return expenses;
     const weekAgo = dayjs().subtract(7, 'day');
     return expenses.filter((e) => dayjs(e.expenseDate).isAfter(weekAgo));
   }, [expenses, period]);
@@ -60,15 +70,16 @@ export default function ReportScreen() {
     <Screen padded={false}>
       <View style={styles.header}>
         <Text style={[typography.title1, { color: colors.textPrimary }]}>{t('report.title')}</Text>
-        {/* 集計対象は当月データ（週は当月内の直近7日）。全期間と誤解されないよう明示。 */}
-        <Text style={[typography.footnote, { color: colors.textSecondary }]}>{formatMonth(new Date(), i18n.language)}</Text>
       </View>
+      <MonthSwitcher monthKey={monthKey} onChange={setMonthKey} unit={isYear ? 'year' : 'month'} />
 
+      {/* 「週」は今月のときだけ意味があるので、過去月・年表示では選択肢から外す */}
       <View style={styles.segment}>
         <SegmentedControl<Period>
           options={[
+            ...(isThisMonth && !isYear ? [{ value: 'week' as const, label: t('report.periodWeek') }] : []),
             { value: 'month', label: t('report.periodMonth') },
-            { value: 'week', label: t('report.periodWeek') },
+            { value: 'year', label: t('report.periodYear') },
           ]}
           value={period}
           onChange={setPeriod}

@@ -22,7 +22,13 @@
     "optional": "任意",
     "required": "必須",
     "dayOfMonth": "{{day}}日",
-    "uploading": "アップロード中…"
+    "uploading": "アップロード中…",
+    "prevMonth": "前の月",
+    "nextMonth": "次の月",
+    "backToThisMonth": "今月に戻る",
+    "prevYear": "前の年",
+    "nextYear": "次の年",
+    "backToThisYear": "今年に戻る"
   },
   "auth": {
     "loginTitle": "ログイン",
@@ -105,8 +111,8 @@
     "budgetProgress": "予算の進捗",
     "recentExpenses": "最近の支出",
     "viewAll": "すべて見る",
-    "emptyTitle": "最初の支出を記録しよう",
-    "emptyBody": "レシート撮影か手動入力で、かんたんに記録できます。",
+    "emptyTitle": "今月のまだ支出がありません",
+    "emptyBody": "レシート撮影か手動入力で、かんたんに記録できます。過去の月の支出は「履歴」から確認できます。",
     "record": "支出を記録",
     "invitePartnerCta": "パートナーを招待して一緒に管理"
   },
@@ -157,8 +163,8 @@
     "filterByCategory": "カテゴリで絞り込み",
     "allCategories": "すべて",
     "recordedBy": "記録者",
-    "emptyTitle": "まだ支出がありません",
-    "emptyBody": "右下のボタンから記録を始めましょう。",
+    "emptyTitle": "この月の支出はありません",
+    "emptyBody": "上の矢印で別の月に切り替えるか、下のボタンから記録できます。",
     "retiredUser": "退会したユーザー"
   },
   "settlement": {
@@ -248,10 +254,11 @@
     "byCategory": "カテゴリ別",
     "periodMonth": "月",
     "periodWeek": "週",
+    "periodYear": "年",
     "periodCustom": "期間指定",
     "total": "合計",
-    "emptyTitle": "データが足りません",
-    "emptyBody": "支出を記録するとグラフが表示されます。"
+    "emptyTitle": "この期間のデータはありません",
+    "emptyBody": "支出を記録するとグラフが表示されます。上の矢印で別の期間に切り替えられます。"
   },
   "notifications": {
     "title": "通知",

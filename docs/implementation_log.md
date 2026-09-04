@@ -257,6 +257,21 @@ docs/                     # 要件/設計/UI/命名/Supabase手順/テスト計�
 - `src/lib/authErrors.test.ts` 新規（同一パスワード/セッション欠落/既存マッピングの回帰テスト5件）。
 - 検証: typecheck / jest **141件**パス。実機のディープリンク確認は上記ダッシュボード設定後。
 
+## 2026-09-04 緊急修正 v1.0.1: 月替わりで過去の支出が「消えた」ように見える問題
+
+- **事象**: 8月に記録した支出が9月に入った途端、履歴・レポート・ホームのどこにも表示されなくなった（ユーザー報告）。
+- **原因**: 全画面が `useExpenses(getMonthKey())`＝**常に今月固定**で、月を切り替える UI が存在しなかった。DB（`expenses`）のデータ自体は無傷で、`listExpenses` が当月範囲で絞っているだけ。**スキーマ変更・データ移行なし**の純クライアント修正。
+- **修正**:
+  - `MonthSwitcher` コンポーネント新設（‹ 2026年8月 ›。次の月は今月より先へ進めない・過去月表示中は中央タップで「今月に戻る」・矢印は 44pt・a11y ラベル付き）。
+  - 履歴・レポートに月切替を追加（`useState(monthKey)` → `useExpenses(monthKey)`。クエリキーは既に月単位なので月ごとにキャッシュされる）。レポートの「週」は今月表示中のみ出す（過去月で「直近7日」は無意味）。
+  - ホームは仕様どおり「今月」固定のまま。空状態の文言を「今月の支出はまだありません／過去の月は履歴から」に変更し、初回ユーザー向け「最初の支出を記録しよう」で既存ユーザーを不安にさせないようにした。履歴・レポートの空状態も「この月の〜」に変更（ja/en）。
+  - `shiftMonthKey` / `isFutureMonth` を `utils/date` に追加（テスト付き）。
+  - **レポートに「年」を追加**（週 / 月 / 年）。`Backend.listExpensesInRange(start, end)` を新設（Supabase の `listExpenses` はこの薄いラッパに。mock も実装）＋ `useExpensesInRange`（クエリキーは `['expenses', pairId, 'range', start, end]` で既存の一括 invalidate に乗る）＋ `getYearRange` / `formatYear`。`MonthSwitcher` に `unit='year'` を追加（12ヶ月ずつ移動・「今年に戻る」）。年表示中に月へ戻ると、直前に見ていた月がそのまま残る。
+  - `app.json` / `package.json` を **1.0.1** へ。ビルド番号は EAS remote autoIncrement。
+- **既存ユーザー保護のレビュー（データ不整合の再確認）**: 変更は読み取り経路のみ（`listExpenses` は `listExpensesInRange` の薄いラッパ化。SELECT 条件＝pair_id / deleted_at IS NULL / expense_date 範囲 / 日付降順は従来と同一）。`supabase/` migration・書き込み系メソッド・型（`ExpenseInput` 等）は無変更。セルフレビューで直した点: ①`this.listExpensesInRange` → `supabaseBackend.` 明示参照（分割代入でも壊れない）②年モードの「次」が未来月（例: 2025-12→2026-12）に着地しないよう今月へ丸める ③過去月へ移動時に「週」選択が宙に浮かないよう `period` を月へ正規化（state は保持し今月に戻れば週へ復帰）。
+- `src/data/mockBackend.test.ts` 新規（範囲取得の両端包含・月取得との一致・削除除外/降順）。
+- 検証: typecheck 0 errors / **jest 195件を3回連続パス** / lint 0 errors / `expo export --platform ios` 成功 / i18n ja=en 342キー一致。
+
 ## ロードマップ（残作業）
 
 **方針: 🟠機能の作り込みを先にやる → 🔴審査ブロッカーは軽いので後でまとめて → 💰収益化は最後。**

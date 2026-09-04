@@ -17,6 +17,7 @@ import type {
   NotificationSettings,
   SettlementBalance,
   UUID,
+  ISODate,
 } from '@/types/models';
 
 /** ログイン中のセッション（本人 + プロフィール + ペア + パートナー）。 */
@@ -161,6 +162,8 @@ export interface Backend {
 
   // --- 支出 ---
   listExpenses(monthKey: string): Promise<Expense[]>;
+  /** 日付範囲（両端含む 'YYYY-MM-DD'）の支出。年間レポート等に使う。 */
+  listExpensesInRange(start: ISODate, end: ISODate): Promise<Expense[]>;
   /** 共同口座払いの支出（全期間）。共同口座残高の計算に使う。 */
   listSharedExpenses(): Promise<Expense[]>;
   getExpense(id: UUID): Promise<Expense | null>;

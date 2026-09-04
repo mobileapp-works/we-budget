@@ -13,3 +13,4 @@ export * from './ProgressBar';
 export * from './ScreenHeader';
 export * from './ExpenseRow';
 export * from './ErrorBoundary';
+export * from './MonthSwitcher';

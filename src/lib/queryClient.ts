@@ -22,6 +22,8 @@ export const queryKeys = {
   session: ['session'] as const,
   categories: (pairId: string) => ['categories', pairId] as const,
   expenses: (pairId: string, monthKey: string) => ['expenses', pairId, monthKey] as const,
+  /** 'expenses', pairId プレフィックスを共有し、支出変更時の一括 invalidate に乗る。 */
+  expensesInRange: (pairId: string, start: string, end: string) => ['expenses', pairId, 'range', start, end] as const,
   expense: (id: string) => ['expense', id] as const,
   settlementBalance: (pairId: string) => ['settlement-balance', pairId] as const,
   settlements: (pairId: string) => ['settlements', pairId] as const,

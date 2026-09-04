@@ -1,22 +1,24 @@
-/** 支出履歴画面。日付順リスト + カテゴリフィルタ。FlatList で仮想化。 */
+/** 支出履歴画面。月切替 + 日付順リスト + カテゴリフィルタ。FlatList で仮想化。 */
 import React, { useCallback, useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Screen, EmptyState, StateView, ExpenseRow, useCategoryName } from '@/components';
+import { Screen, EmptyState, StateView, ExpenseRow, MonthSwitcher, useCategoryName } from '@/components';
 import { useExpenses, useCategories, useExpenseHelpers, useLocale } from '@/hooks';
 import { useTheme } from '@/hooks/useTheme';
 import { spacing, typography, radius } from '@/constants';
-import { formatCurrency, formatMonth, getMonthKey } from '@/utils';
+import { formatCurrency, getMonthKey } from '@/utils';
 import type { Expense, UUID } from '@/types/models';
 
 export default function HistoryScreen() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
   const locale = useLocale();
 
-  const expensesQuery = useExpenses(getMonthKey());
+  // 表示対象の月。既定は今月。過去月のデータは DB に残っており、月を切り替えれば見られる。
+  const [monthKey, setMonthKey] = useState(getMonthKey());
+  const expensesQuery = useExpenses(monthKey);
   const { data: categories } = useCategories();
   const { getCategory, getCategoryName, getPayerLabel } = useExpenseHelpers();
   const resolveName = useCategoryName();
@@ -47,9 +49,8 @@ export default function HistoryScreen() {
     <Screen padded={false}>
       <View style={styles.header}>
         <Text style={[typography.title1, { color: colors.textPrimary }]}>{t('expense.historyTitle')}</Text>
-        {/* 表示範囲が当月であることを明示（過去月が消えたと誤解されないように）。 */}
-        <Text style={[typography.footnote, { color: colors.textSecondary }]}>{formatMonth(new Date(), i18n.language)}</Text>
       </View>
+      <MonthSwitcher monthKey={monthKey} onChange={setMonthKey} />
 
       {/* カテゴリフィルタ（横スクロールのチップ） */}
       <FlatList

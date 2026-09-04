@@ -9,6 +9,22 @@ export function getMonthKey(date: ISODate | Date = new Date()): string {
   return dayjs(date).format('YYYY-MM');
 }
 
+/** 月キー（'YYYY-MM'）を delta ヶ月ずらす（負値で過去へ）。 */
+export function shiftMonthKey(monthKey: string, delta: number): string {
+  return dayjs(`${monthKey}-01`).add(delta, 'month').format('YYYY-MM');
+}
+
+/** 月キーが「今月より後（未来）」か判定する。月切替の「次へ」を止める用途。 */
+export function isFutureMonth(monthKey: string, now: ISODate | Date = new Date()): boolean {
+  return dayjs(`${monthKey}-01`).isAfter(dayjs(now), 'month');
+}
+
+/** 月キーが属する年の開始日・終了日（'YYYY-MM-DD'）を返す。年間レポートの取得範囲。 */
+export function getYearRange(monthKey: string): { start: ISODate; end: ISODate } {
+  const d = dayjs(`${monthKey}-01`);
+  return { start: d.startOf('year').format('YYYY-MM-DD'), end: d.endOf('year').format('YYYY-MM-DD') };
+}
+
 /** 当月の開始日・終了日（'YYYY-MM-DD'）を返す。 */
 export function getMonthRange(date: ISODate | Date = new Date()): { start: ISODate; end: ISODate } {
   const d = dayjs(date);
@@ -32,6 +48,12 @@ export function today(): ISODate {
 export function formatDate(date: ISODate | Date, locale = 'ja'): string {
   const d = dayjs(date);
   return locale === 'ja' ? d.format('M月D日') : d.format('MMM D');
+}
+
+/** 表示用に「年」を整形する（例: 2026年 / 2026）。 */
+export function formatYear(date: ISODate | Date = new Date(), locale = 'ja'): string {
+  const d = dayjs(date);
+  return locale.startsWith('ja') ? d.format('YYYY年') : d.format('YYYY');
 }
 
 /** 表示用に「年月」を整形する（例: 2026年7月 / July 2026）。 */

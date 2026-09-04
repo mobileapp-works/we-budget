@@ -356,12 +356,16 @@ export const supabaseBackend: Backend = {
 
   // --- 支出 ---
   async listExpenses(monthKey) {
+    const start = dayjs(`${monthKey}-01`).startOf('month').format('YYYY-MM-DD');
+    const end = dayjs(`${monthKey}-01`).endOf('month').format('YYYY-MM-DD');
+    return supabaseBackend.listExpensesInRange(start, end);
+  },
+
+  async listExpensesInRange(start, end) {
     const sb = requireSupabase();
     // RLS は「自分のペア OR 自分が記録した支出（解除済みpair含む）」を通すため、
     // 現在のペアの家計簿に旧pair/ソロ時代の支出が混入しないよう pair_id で明示的に絞る。
     const { pairId } = await context();
-    const start = dayjs(`${monthKey}-01`).startOf('month').format('YYYY-MM-DD');
-    const end = dayjs(`${monthKey}-01`).endOf('month').format('YYYY-MM-DD');
     const { data, error } = await sb
       .from('expenses')
       .select('*')

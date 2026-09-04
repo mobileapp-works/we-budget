@@ -22,7 +22,13 @@
     "optional": "Optional",
     "required": "Required",
     "dayOfMonth": "Day {{day}}",
-    "uploading": "Uploading…"
+    "uploading": "Uploading…",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "backToThisMonth": "Back to this month",
+    "prevYear": "Previous year",
+    "nextYear": "Next year",
+    "backToThisYear": "Back to this year"
   },
   "auth": {
     "loginTitle": "Log In",
@@ -105,8 +111,8 @@
     "budgetProgress": "Budget progress",
     "recentExpenses": "Recent expenses",
     "viewAll": "View all",
-    "emptyTitle": "Record your first expense",
-    "emptyBody": "Snap a receipt or enter manually — it's quick.",
+    "emptyTitle": "No expenses this month yet",
+    "emptyBody": "Snap a receipt or enter manually — it's quick. Past months are in History.",
     "record": "Record expense",
     "invitePartnerCta": "Invite your partner to manage together"
   },
@@ -157,8 +163,8 @@
     "filterByCategory": "Filter by category",
     "allCategories": "All",
     "recordedBy": "Recorded by",
-    "emptyTitle": "No expenses yet",
-    "emptyBody": "Start recording from the button below.",
+    "emptyTitle": "No expenses this month",
+    "emptyBody": "Switch months with the arrows above, or record one from the button below.",
     "retiredUser": "Former user"
   },
   "settlement": {
@@ -248,10 +254,11 @@
     "byCategory": "By category",
     "periodMonth": "Month",
     "periodWeek": "Week",
+    "periodYear": "Year",
     "periodCustom": "Custom",
     "total": "Total",
-    "emptyTitle": "Not enough data",
-    "emptyBody": "Charts appear once you record expenses."
+    "emptyTitle": "No data for this period",
+    "emptyBody": "Charts appear once you record expenses. Use the arrows above to switch periods."
   },
   "notifications": {
     "title": "Notifications",
