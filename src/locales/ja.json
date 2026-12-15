@@ -114,7 +114,8 @@
     "emptyTitle": "今月のまだ支出がありません",
     "emptyBody": "レシート撮影か手動入力で、かんたんに記録できます。過去の月の支出は「履歴」から確認できます。",
     "record": "支出を記録",
-    "invitePartnerCta": "パートナーを招待して一緒に管理"
+    "invitePartnerCta": "パートナーを招待して一緒に管理",
+    "variableAwaitingTitle": "今月分の金額がまだの固定費"
   },
   "expense": {
     "addTitle": "支出を追加",
@@ -241,7 +242,17 @@
     "enterThisMonth": "今月分を入力",
     "deleteConfirm": "この固定費を削除しますか？記録済みの支出はそのまま残ります。",
     "emptyTitle": "固定費を登録しましょう",
-    "emptyBody": "家賃や光熱費を登録すると、毎月の入力や計上が楽になります。"
+    "emptyBody": "家賃や光熱費を登録すると、毎月の入力や計上が楽になります。",
+    "edit": "固定費を編集",
+    "editHint": "タップで編集、長押しで削除",
+    "editNote": "変更は次の計上から反映されます。記録済みの支出は変わりません。",
+    "offerThisMonthTitle": "今月分も記録しますか？",
+    "offerThisMonthBody": "今月の自動記録（{{date}}の0時）に間に合わなかったため、今月分は自動では記録されません。{{date}}の支出として{{amount}}を記録しますか？\n記録しない場合は、来月から計上日に自動で記録されます。",
+    "offerThisMonthYes": "記録する",
+    "offerThisMonthNo": "記録しない",
+    "recordedThisMonth": "今月分を記録しました",
+    "alreadyRecorded": "今月分はすでに記録されています",
+    "alreadyEnteredThisMonth": "この固定費の今月分はすでに入力されています。金額を直すときは、履歴から今月分の支出を編集してください。"
   },
   "budget": {
     "title": "予算",

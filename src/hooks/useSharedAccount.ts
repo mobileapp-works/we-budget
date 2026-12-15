@@ -5,6 +5,7 @@ import type { SharedEntryInput } from '@/data';
 import { queryKeys } from '@/lib/queryClient';
 import { useRequireSession } from './useSession';
 import type { Expense, SharedAccountEntry } from '@/types/models';
+import { isSharedAccountInUse } from '@/utils/fixedCost';
 
 export function useSharedEntries() {
   const session = useRequireSession();
@@ -39,4 +40,22 @@ export function useSharedAccountActions() {
   });
 
   return { addEntry };
+}
+
+/**
+ * このペアに共同口座を出すか。
+ * 共同口座の記録（共同口座払いの支出 / 入出金）が1件でもあるペアには今までどおり全部出し、
+ * 記録のないペアには出さない（共同口座は新しく使い始める機能としては見せない）。
+ * 判定には精算画面・支出詳細でもともと読み込んでいる2つのデータを使う（新しい問い合わせは増やさない）。
+ *
+ * - inUse: 出すなら true。読み込み中は undefined。
+ *   読み込みに失敗したときは、使っているペアから消えてしまわないよう true（出す側）に倒す。
+ * - available: 画面で出すかどうか（読み込み中は false）。
+ */
+export function useSharedAccountAvailability(): { inUse: boolean | undefined; available: boolean } {
+  const entries = useSharedEntries();
+  const expenses = useSharedExpenses();
+  let inUse = isSharedAccountInUse(entries.data, expenses.data);
+  if (inUse === undefined && (entries.isError || expenses.isError)) inUse = true;
+  return { inUse, available: inUse === true };
 }

@@ -114,7 +114,8 @@
     "emptyTitle": "No expenses this month yet",
     "emptyBody": "Snap a receipt or enter manually — it's quick. Past months are in History.",
     "record": "Record expense",
-    "invitePartnerCta": "Invite your partner to manage together"
+    "invitePartnerCta": "Invite your partner to manage together",
+    "variableAwaitingTitle": "Fixed costs waiting for this month's amount"
   },
   "expense": {
     "addTitle": "Add expense",
@@ -242,7 +243,17 @@
     "enterThisMonth": "Enter this month",
     "deleteConfirm": "Delete this fixed cost? Existing expense records will remain.",
     "emptyTitle": "Register fixed costs",
-    "emptyBody": "Add rent or utilities to automate monthly entries."
+    "emptyBody": "Add rent or utilities to automate monthly entries.",
+    "edit": "Edit fixed cost",
+    "editHint": "Tap to edit, long-press to delete",
+    "editNote": "Changes apply from the next posting. Expenses already recorded stay as they are.",
+    "offerThisMonthTitle": "Record this month too?",
+    "offerThisMonthBody": "This month's automatic posting (midnight on {{date}}) has already run, so this month won't be posted automatically. Record {{amount}} as an expense on {{date}}?\nIf you skip it, it will be posted automatically from next month.",
+    "offerThisMonthYes": "Record",
+    "offerThisMonthNo": "Skip",
+    "recordedThisMonth": "Recorded this month's entry",
+    "alreadyRecorded": "This month's entry is already recorded",
+    "alreadyEnteredThisMonth": "This month's amount for this fixed cost is already entered. To change it, edit this month's expense from History."
   },
   "budget": {
     "title": "Budget",
