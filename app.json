@@ -115,6 +115,7 @@
         }
       ],
       "expo-apple-authentication",
+      "expo-iap",
       [
         "@react-native-google-signin/google-signin",
         {
