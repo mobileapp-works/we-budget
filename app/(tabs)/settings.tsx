@@ -7,7 +7,7 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Screen, Card, SegmentedControl } from '@/components';
 import { useTheme } from '@/hooks/useTheme';
-import { useAuthActions } from '@/hooks';
+import { useAuthActions, useSharedAccountAvailability } from '@/hooks';
 import { usePreferencesStore } from '@/store/preferencesStore';
 import { useToast } from '@/providers/ToastProvider';
 import { spacing, typography, layout, APP_CONFIG } from '@/constants';
@@ -19,6 +19,8 @@ export default function SettingsScreen() {
   const router = useRouter();
   const toast = useToast();
   const { signOut, deleteAccount } = useAuthActions();
+  // 共同口座は記録があるペアにだけ出す（記録のないペアには新しく見せない）。
+  const { available: sharedAccountAvailable } = useSharedAccountAvailability();
 
   const theme = usePreferencesStore((s) => s.theme);
   const setTheme = usePreferencesStore((s) => s.setTheme);
@@ -86,7 +88,9 @@ export default function SettingsScreen() {
           <LinkRow icon="repeat-outline" label={t('settings.fixedCosts')} onPress={() => router.push('/fixed-costs')} />
           <LinkRow icon="wallet-outline" label={t('settings.budget')} onPress={() => router.push('/budget')} />
           <LinkRow icon="cash-outline" label={t('settings.baseCurrency')} onPress={() => router.push('/base-currency')} />
-          <LinkRow icon="people-outline" label={t('settings.sharedAccount')} onPress={() => router.push('/shared-account')} />
+          {sharedAccountAvailable ? (
+            <LinkRow icon="people-outline" label={t('settings.sharedAccount')} onPress={() => router.push('/shared-account')} />
+          ) : null}
           <LinkRow
             icon="notifications-outline"
             label={t('settings.notifications')}

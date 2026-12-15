@@ -17,6 +17,7 @@ import {
   useLocale,
   useRequireSession,
   usePullToRefresh,
+  useSharedAccountAvailability,
 } from '@/hooks';
 import { useTheme } from '@/hooks/useTheme';
 import { spacing, typography, radius } from '@/constants';
@@ -63,14 +64,18 @@ export default function HistoryScreen() {
   const monthTotal = useMemo(() => sumBaseAmount(expenses, baseCurrency), [expenses, baseCurrency]);
   const filteredTotal = useMemo(() => sumBaseAmount(filtered, baseCurrency), [filtered, baseCurrency]);
 
+  // 「共同口座」の絞り込みは共同口座の記録があるペアにだけ出す。
+  const { available: sharedAccountAvailable } = useSharedAccountAvailability();
   const payerOptions = useMemo(
     () => [
       { key: 'all', label: t('expense.allPayers') },
       { key: 'self', label: t('expense.payerSelf') },
       { key: 'partner', label: session.partner?.displayName ?? t('expense.payerPartner') },
-      { key: 'shared', label: t('expense.payerShared') },
+      ...(sharedAccountAvailable || filter.payer === 'shared'
+        ? [{ key: 'shared', label: t('expense.payerShared') }]
+        : []),
     ],
-    [session.partner, t]
+    [session.partner, t, sharedAccountAvailable, filter.payer]
   );
 
   const renderItem = useCallback(

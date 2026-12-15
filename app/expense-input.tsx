@@ -23,6 +23,7 @@ import {
   useReceiptImageUrl,
   useReceiptOcr,
   useLocale,
+  useSharedAccountAvailability,
 } from '@/hooks';
 import { usePreferencesStore } from '@/store/preferencesStore';
 import { useToast } from '@/providers/ToastProvider';
@@ -66,6 +67,8 @@ export default function ExpenseInputScreen() {
   const setLastChoice = usePreferencesStore((s) => s.setLastExpenseChoice);
 
   const isPaired = session.pair.user2Id !== null;
+  // 共同口座は記録があるペアにだけ選択肢として出す（読み込み中は inUse=undefined）。
+  const { inUse: sharedAccountInUse } = useSharedAccountAvailability();
   // 前回の選択は同じペアのときだけ使う（ペア解除・再ペア後に別ペアのカテゴリIDを引き継がない）。
   const lastForPair = !editing && lastChoice?.pairId === session.pair.id ? lastChoice : null;
 
@@ -121,14 +124,23 @@ export default function ExpenseInputScreen() {
     if (!editing && presetName) setMemo(presetName);
   }, [editing, presetName]);
 
+  // 前回が共同口座でも、記録のないペアだと分かったら「自分」に戻す（新規入力のみ）。
+  // 判定が出るまでは前回の選択をそのまま保ち、使っているペアの画面が一瞬切り替わらないようにする。
+  useEffect(() => {
+    if (!editing && sharedAccountInUse === false && payer === 'shared') setPayer('self');
+  }, [editing, sharedAccountInUse, payer]);
+
   const payerOptions = useMemo(() => {
     const base: { value: PayerChoice; label: string }[] = [{ value: 'self', label: t('expense.payerSelf') }];
     if (isPaired) {
       base.push({ value: 'partner', label: session.partner?.displayName ?? t('expense.payerPartner') });
-      base.push({ value: 'shared', label: t('expense.payerShared') });
+      // 記録があるペア、または今の選択が共同口座（判定待ち・共同口座払いの支出の編集）のときだけ出す。
+      if (sharedAccountInUse === true || payer === 'shared') {
+        base.push({ value: 'shared', label: t('expense.payerShared') });
+      }
     }
     return base;
-  }, [isPaired, session.partner, t]);
+  }, [isPaired, session.partner, t, sharedAccountInUse, payer]);
 
   /** OCR結果をフォームへ反映（抽出できた項目のみ上書き）。 */
   const applyOcr = (result: { amount: number | null; storeName: string | null; date: string | null }) => {
@@ -248,7 +260,13 @@ export default function ExpenseInputScreen() {
       if (!editing) recordSaveAndMaybeShowInterstitial(session.email);
     } catch (e) {
       const isConflict = e instanceof Error && e.message === 'conflict';
-      toast.show(isConflict ? t('error.conflict') : t('error.generic'), 'error');
+      // 変動固定費の同じ月の2件目は DB の一意制約で弾かれる。一般エラーではなく理由を伝える。
+      const isDuplicateMonth =
+        typeof e === 'object' && e !== null && (e as { code?: string }).code === '23505' && !!(linkFixedCostId ?? existing.data?.fixedCostId);
+      toast.show(
+        isConflict ? t('error.conflict') : isDuplicateMonth ? t('fixedCosts.alreadyEnteredThisMonth') : t('error.generic'),
+        'error'
+      );
     } finally {
       setSaving(false);
     }
