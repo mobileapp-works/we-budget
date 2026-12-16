@@ -14,7 +14,7 @@ import { spacing, typography, layout, APP_CONFIG } from '@/constants';
 import type { LanguagePref, ThemePref } from '@/types/models';
 
 export default function SettingsScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
   const toast = useToast();
@@ -107,7 +107,7 @@ export default function SettingsScreen() {
           <LinkRow
             icon="shield-checkmark-outline"
             label={t('settings.privacyPolicy')}
-            onPress={() => Linking.openURL(APP_CONFIG.privacyPolicyUrl)}
+            onPress={() => Linking.openURL(APP_CONFIG.privacyPolicyUrl[i18n.language === 'ja' ? 'ja' : 'en'])}
           />
           <View style={[styles.versionRow, { borderTopColor: colors.border }]}>
             <Text style={[typography.body, { color: colors.textSecondary }]}>{t('settings.version')}</Text>
