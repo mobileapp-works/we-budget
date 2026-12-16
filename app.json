@@ -4,6 +4,12 @@
     "slug": "we-budget",
     "scheme": "webudget",
     "version": "1.0.1",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/eab6ea17-8e4e-4dea-bd35-bfa9466e395f"
+    },
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,

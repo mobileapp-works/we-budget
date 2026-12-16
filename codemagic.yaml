@@ -1,0 +1,50 @@
+# Codemagic で iOS の本番ビルドを作り、App Store Connect に上げる設定。
+# Expo のクラウドビルド（無料プランは月 15 回）を使わずに済ませるためのもの。
+#
+# - Codemagic の個人の無料プラン：Mac mini M2 が月 250 分（毎月 1 日にリセット）。
+# - ビルドは `eas build --local` を Codemagic の Mac で動かす。署名の証明書・プロファイルは
+#   これまでどおり Expo に保存してあるものを使い、ビルド番号も Expo 側（appVersionSource: remote）で増える。
+# - triggering を書いていないので、自動では動かない。Codemagic の画面で「Start new build」を押したときだけ動く。
+# - 審査への提出はしない。App Store Connect にビルドを上げるところまで。
+#
+# Codemagic 側で用意するもの（手順は docs/codemagic_and_updates.md）：
+# - 環境変数グループ `expo` に EXPO_TOKEN（Secret）
+# - App Store Connect API キーの連携を `asc-api-key` という名前で登録
+
+workflows:
+  ios-production:
+    name: iOS 本番ビルド（App Store Connect へ）
+    instance_type: mac_mini_m2
+    # 無料枠を使い切らないよう、長くても 60 分で止める
+    max_build_duration: 60
+    integrations:
+      app_store_connect: asc-api-key
+    environment:
+      groups:
+        - expo
+      node: 22
+      xcode: latest
+      cocoapods: default
+    cache:
+      cache_paths:
+        - $HOME/.npm
+    scripts:
+      - name: 依存関係を入れる
+        script: npm ci
+      - name: EAS のローカルビルドで ipa を作る（Expo のビルド回数は使わない）
+        script: |
+          mkdir -p "$CM_BUILD_DIR/build"
+          npx --yes eas-cli@latest build \
+            --platform ios \
+            --profile production \
+            --local \
+            --non-interactive \
+            --output "$CM_BUILD_DIR/build/WeBudget.ipa"
+    artifacts:
+      - build/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        # 上げるだけ。TestFlight の外部テストや審査には出さない
+        submit_to_testflight: false
+        submit_to_app_store: false
