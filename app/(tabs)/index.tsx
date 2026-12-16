@@ -1,9 +1,11 @@
 /**
  * ホーム画面。今月の支出サマリー・立替残高・予算進捗・直近の支出を表示する。
  * 立替残高/予算バーはタップで各画面へ遷移。ソロモードでは立替を招待CTAに切替。
+ * 今月の支出が0件でも立替残高・予算は表示し、「最近の支出」の欄だけ空の案内にする。
+ * 下に引っ張ると支出・立替残高・予算を読み直す。
  */
 import React, { useMemo } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -16,6 +18,7 @@ import {
   useUnreadCount,
   useExpenseHelpers,
   useLocale,
+  usePullToRefresh,
 } from '@/hooks';
 import { useTheme } from '@/hooks/useTheme';
 import { spacing, typography, layout } from '@/constants';
@@ -32,8 +35,10 @@ export default function HomeScreen() {
 
   const monthKey = getMonthKey();
   const expensesQuery = useExpenses(monthKey);
-  const { data: budgets } = useBudgets();
+  const budgetsQuery = useBudgets();
+  const budgets = budgetsQuery.data;
   const balanceQuery = useSettlementBalance();
+  const { refreshing, onRefresh } = usePullToRefresh([expensesQuery, balanceQuery, budgetsQuery]);
   const unread = useUnreadCount();
   const { getCategory, getCategoryName, getPayerLabel } = useExpenseHelpers();
 
@@ -66,29 +71,15 @@ export default function HomeScreen() {
         </Pressable>
       </View>
 
-      <ScrollView contentContainerStyle={styles.scroll}>
+      <ScrollView
+        contentContainerStyle={styles.scroll}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
+      >
+        {/* 支出0件でもホームは丸ごと空にしない（月初に立替残高・予算が見えなくなるのを防ぐ）。 */}
         <StateView
           isLoading={expensesQuery.isLoading}
           isError={expensesQuery.isError}
-          isEmpty={expenses.length === 0}
           onRetry={() => expensesQuery.refetch()}
-          emptyComponent={
-            <View style={styles.emptyWrap}>
-              {/* ソロは支出0でもペア招待が埋もれないよう、空状態でも導線を出す。 */}
-              {!isPaired ? (
-                <View style={{ marginBottom: spacing.md }}>
-                  <InvitePartnerCard onPress={() => router.push('/pairing')} />
-                </View>
-              ) : null}
-              <EmptyState
-                icon="receipt-outline"
-                title={t('home.emptyTitle')}
-                body={t('home.emptyBody')}
-                actionLabel={t('home.record')}
-                onAction={() => router.push('/expense-input')}
-              />
-            </View>
-          }
         >
           {/* 今月の支出 */}
           <Card backgroundColor={colors.coralSoft} style={styles.summaryCard}>
@@ -110,7 +101,7 @@ export default function HomeScreen() {
               />
             ) : null
           ) : (
-            <InvitePartnerCard onPress={() => router.push('/pairing')} />
+              <InvitePartnerCard onPress={() => router.push('/pairing')} />
           )}
 
           {/* 予算進捗 */}
@@ -131,19 +122,31 @@ export default function HomeScreen() {
           <View style={styles.sectionHeader}>
             <Text style={[typography.title3, { color: colors.textPrimary }]}>{t('home.recentExpenses')}</Text>
           </View>
-          <Card style={styles.listCard}>
-            {recent.map((e: Expense) => (
-              <ExpenseRow
-                key={e.id}
-                expense={e}
-                category={getCategory(e.categoryId)}
-                categoryName={getCategoryName(e.categoryId)}
-                payerLabel={getPayerLabel(e)}
-                amountText={formatCurrency(e.amount, e.currency, locale)}
-                onPress={(id) => router.push(`/expense/${id}`)}
+          {recent.length === 0 ? (
+            <Card>
+              <EmptyState
+                icon="receipt-outline"
+                title={t('home.emptyTitle')}
+                body={t('home.emptyBody')}
+                actionLabel={t('home.record')}
+                onAction={() => router.push('/expense-input')}
               />
-            ))}
-          </Card>
+            </Card>
+          ) : (
+            <Card style={styles.listCard}>
+              {recent.map((e: Expense) => (
+                <ExpenseRow
+                  key={e.id}
+                  expense={e}
+                  category={getCategory(e.categoryId)}
+                  categoryName={getCategoryName(e.categoryId)}
+                  payerLabel={getPayerLabel(e)}
+                  amountText={formatCurrency(e.amount, e.currency, locale)}
+                  onPress={(id) => router.push(`/expense/${id}`)}
+                />
+              ))}
+            </Card>
+          )}
         </StateView>
       </ScrollView>
     </Screen>
@@ -226,5 +229,4 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
   sectionHeader: { marginTop: spacing.xs },
   listCard: { padding: 0, overflow: 'hidden' },
-  emptyWrap: { minHeight: 360 },
 });

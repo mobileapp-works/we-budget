@@ -1,7 +1,9 @@
 /**
  * 支出入力モーダル（追加 / 編集）。
- * 「レシートで入力」「手動で入力」を選び、フォームで金額・カテゴリ・支払い者・日付等を入力する。
- * レシートは端末内OCR（ML Kit）で自動入力し、画像は保存時に Storage（receipts バケット）へアップロードする。
+ * 開くとすぐ金額を入力できるフォームを出す（新規は金額欄に自動でカーソル）。
+ * レシートはフォーム上部の「レシートを撮影」から端末内OCR（ML Kit）で自動入力し、
+ * 画像は保存時に Storage（receipts バケット）へアップロードする。
+ * 新規入力ではカテゴリ・支払い者を前回の選択で初期化する（端末内に保存、ペアが変われば使わない）。
  */
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -35,7 +37,6 @@ import type { UUID } from '@/types/models';
 const lastRateByCurrency: Record<string, string> = {};
 
 type PayerChoice = 'self' | 'partner' | 'shared';
-type Step = 'choose' | 'form';
 
 export default function ExpenseInputScreen() {
   const { t } = useTranslation();
@@ -61,17 +62,23 @@ export default function ExpenseInputScreen() {
   const { addExpense, updateExpense, uploadReceipt } = useExpenseActions();
   const ocr = useReceiptOcr();
   const aiConsent = usePreferencesStore((s) => s.aiConsent);
+  const lastChoice = usePreferencesStore((s) => s.lastExpenseChoice);
+  const setLastChoice = usePreferencesStore((s) => s.setLastExpenseChoice);
 
   const isPaired = session.pair.user2Id !== null;
+  // 前回の選択は同じペアのときだけ使う（ペア解除・再ペア後に別ペアのカテゴリIDを引き継がない）。
+  const lastForPair = !editing && lastChoice?.pairId === session.pair.id ? lastChoice : null;
 
   // フォーム状態
-  const [step, setStep] = useState<Step>(editing ? 'form' : 'choose');
   const [amount, setAmount] = useState('');
   const [currency, setCurrency] = useState<string>(baseCurrency);
   // 外貨のとき「1 currency = ? baseCurrency」のレート（基準通貨と同じなら未使用）。
   const [rate, setRate] = useState('');
   const [categoryId, setCategoryId] = useState<UUID | null>(null);
-  const [payer, setPayer] = useState<PayerChoice>('self');
+  // 相手・共同口座はペア成立中だけ選べるので、ソロなら前回の選択があっても「自分」にする。
+  const [payer, setPayer] = useState<PayerChoice>(
+    lastForPair && (isPaired || lastForPair.payer === 'self') ? lastForPair.payer : 'self'
+  );
   const [date, setDate] = useState<Date>(new Date());
   const [store, setStore] = useState('');
   const [memo, setMemo] = useState('');
@@ -101,12 +108,13 @@ export default function ExpenseInputScreen() {
     }
   }, [editing, existing.data, session.userId, baseCurrency]);
 
-  // 初期カテゴリ: 変動固定費からの入力ならその費目、なければ先頭。
+  // 初期カテゴリ: 変動固定費からの入力ならその費目 → 前回選んだカテゴリ（非表示・削除済みなら使わない）→ 先頭。
   useEffect(() => {
     if (categoryId || !categories || categories.length === 0) return;
     const preset = !editing && presetCategoryId ? categories.find((c) => c.id === presetCategoryId) : undefined;
-    setCategoryId(preset?.id ?? categories[0]!.id);
-  }, [categories, categoryId, editing, presetCategoryId]);
+    const last = lastForPair ? categories.find((c) => c.id === lastForPair.categoryId) : undefined;
+    setCategoryId(preset?.id ?? last?.id ?? categories[0]!.id);
+  }, [categories, categoryId, editing, presetCategoryId, lastForPair]);
 
   // 変動固定費からの入力なら、費目名をメモに初期表示（新規のときのみ）。
   useEffect(() => {
@@ -150,7 +158,6 @@ export default function ExpenseInputScreen() {
 
     const asset = result.assets[0];
     setImageUri(asset.uri);
-    setStep('form');
 
     // 撮影画像を端末内OCR（ML Kit）にかけ、抽出結果でフォームを自動入力する。
     // 失敗の内容（文字なし / 金額だけ取れず / エラー）に応じて案内を変える。
@@ -231,6 +238,8 @@ export default function ExpenseInputScreen() {
         await updateExpense.mutateAsync({ id: existing.data.id, expectedUpdatedAt: existing.data.updatedAt, input });
       } else {
         await addExpense.mutateAsync(input);
+        // 次の新規入力の初期値として覚える（変動固定費からの入力は費目が決まっているので除く）。
+        if (!linkFixedCostId) setLastChoice({ pairId: session.pair.id, categoryId, payer });
       }
       if (isForeign) lastRateByCurrency[currency] = rate.trim();
       toast.show(t('expense.saved'), 'success');
@@ -244,32 +253,6 @@ export default function ExpenseInputScreen() {
       setSaving(false);
     }
   };
-
-  // 入力方法の選択ステップ
-  if (step === 'choose') {
-    return (
-      <Screen withBanner={false} padded={false}>
-        <ScreenHeader title={t('expense.addTitle')} showBack={false} right={<CloseButton onPress={() => router.back()} />} />
-        <View style={styles.chooseWrap}>
-          <Text style={[typography.title3, styles.chooseTitle, { color: colors.textPrimary }]}>
-            {t('expense.chooseMethod')}
-          </Text>
-          <Button
-            title={t('expense.byReceipt')}
-            left={<Ionicons name="camera" size={18} color={colors.primaryText} />}
-            onPress={handleScanReceipt}
-          />
-          <View style={{ height: spacing.sm }} />
-          <Button
-            title={t('expense.byManual')}
-            variant="secondary"
-            left={<Ionicons name="create-outline" size={18} color={colors.textPrimary} />}
-            onPress={() => setStep('form')}
-          />
-        </View>
-      </Screen>
-    );
-  }
 
   return (
     <Screen withBanner={false} padded={false}>
@@ -294,6 +277,18 @@ export default function ExpenseInputScreen() {
             </View>
           ) : null}
 
+          {/* レシート撮影（新規のみ）。以前は入力方法の選択画面だったが、手動入力の手数を減らすためフォーム内に移した。 */}
+          {!editing && !previewUri ? (
+            <View style={styles.receiptButton}>
+              <Button
+                title={t('expense.scanReceipt')}
+                variant="secondary"
+                left={<Ionicons name="camera" size={18} color={colors.textPrimary} />}
+                onPress={() => void handleScanReceipt()}
+              />
+            </View>
+          ) : null}
+
           <TextField
             label={t('expense.amount')}
             value={amount}
@@ -302,6 +297,8 @@ export default function ExpenseInputScreen() {
             prefix={currency === 'JPY' ? '￥' : currency}
             error={error}
             placeholder="0"
+            // 新規は開いてすぐ金額を打てるようにする（編集時はカーソルを出さない）
+            autoFocus={!editing}
           />
 
           {/* 通貨 */}
@@ -466,8 +463,7 @@ function ChipRow({
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   scroll: { padding: spacing.md },
-  chooseWrap: { flex: 1, justifyContent: 'center', padding: spacing.lg },
-  chooseTitle: { textAlign: 'center', marginBottom: spacing.lg },
+  receiptButton: { marginBottom: spacing.md },
   receiptWrap: { marginBottom: spacing.md, borderRadius: radius.md, overflow: 'hidden' },
   receipt: { width: '100%', height: 160, resizeMode: 'cover' },
   ocrOverlay: {
