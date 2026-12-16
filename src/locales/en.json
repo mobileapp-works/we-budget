@@ -318,6 +318,7 @@
     "account": "Account",
     "about": "About",
     "privacyPolicy": "Privacy policy",
+    "support": "Support the developer",
     "version": "Version",
     "profile": "Profile",
     "categories": "Categories",
@@ -378,5 +379,24 @@
     "telecom": "Telecom",
     "medical": "Medical",
     "other": "Other"
+  },
+  "support": {
+    "title": "Support the developer",
+    "headline": "Support WeBudget",
+    "body": "WeBudget is built and run by an independent developer. If you enjoy the app, a tip would mean a lot. Tips go toward developing and running the app.",
+    "note": "Tips are optional. Tipping doesn't change any features or what you see (including ads). It's a one-time payment and never renews.",
+    "tierSmall": "Small tip",
+    "tierMedium": "Medium tip",
+    "tierLarge": "Large tip",
+    "buy": "Tip",
+    "buyA11y": "Tip {{name}} ({{price}})",
+    "thanks": "Thank you so much for your support!",
+    "pending": "Your payment is pending. The store will let you know when it completes.",
+    "failed": "The payment couldn't be completed. Please try again later.",
+    "unsupportedTitle": "Not available here",
+    "unsupportedBody": "Tips are available in the app installed from the App Store.",
+    "emptyTitle": "Coming soon",
+    "emptyBody": "Tips aren't available just yet.",
+    "legal": "Payment is charged to your store account."
   }
 }
