@@ -1,9 +1,9 @@
 {
   "_readme": "AdMob の ID はこのファイルだけで管理する。app.config.ts（アプリID→ネイティブ設定）と src/lib/adUnitIds.ts（広告ユニットID）が読む。差し替え後は npm test で形式チェックが通ることを確認する。反映には新しいビルドが必要（OTA不可）。",
   "ios": {
-    "appId": "ca-app-pub-8248522648812637~2311037362",
-    "bannerUnitId": "ca-app-pub-8248522648812637/5911371023",
-    "interstitialUnitId": "ca-app-pub-8248522648812637/6841309311"
+    "appId": "ca-app-pub-8248522648812637~5803906267",
+    "bannerUnitId": "ca-app-pub-8248522648812637/2736494766",
+    "interstitialUnitId": "ca-app-pub-8248522648812637/5821502304"
   },
   "android": {
     "_note": "Android は未公開のため Google のテスト用アプリIDのまま。広告ユニットIDが空ならテスト用ユニットを使う。",
