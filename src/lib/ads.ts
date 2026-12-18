@@ -9,7 +9,8 @@
  */
 import { Platform } from 'react-native';
 import Constants, { ExecutionEnvironment } from 'expo-constants';
-import { ENV, IS_MOCK } from './env';
+import { IS_MOCK } from './env';
+import { resolveAdUnitId, type AdPlatform } from './adUnitIds';
 
 /**
  * 広告（ネイティブSDK）が使える実行環境か。
@@ -19,39 +20,23 @@ import { ENV, IS_MOCK } from './env';
 export const adsSupported =
   Constants.executionEnvironment !== ExecutionEnvironment.StoreClient;
 
-/**
- * Google 公式のテスト用バナー広告ユニットID。
- * 開発中・本番IDが未設定のときに使う（本番IDでの自己表示/自己クリックはBANリスク）。
- * https://developers.google.com/admob/ios/test-ads
- */
-const TEST_BANNER_UNIT_ID =
-  Platform.OS === 'ios'
-    ? 'ca-app-pub-3940256099942544/2934735716'
-    : 'ca-app-pub-3940256099942544/6300978111';
-
-const TEST_INTERSTITIAL_UNIT_ID =
-  Platform.OS === 'ios'
-    ? 'ca-app-pub-3940256099942544/4411468910'
-    : 'ca-app-pub-3940256099942544/1033173712';
+/** iOS / Android 以外（web 等）は広告非対応だが、ID 解決は iOS 扱いにしておく */
+const adPlatform: AdPlatform = Platform.OS === 'android' ? 'android' : 'ios';
 
 /**
  * 表示するバナー広告ユニットIDを返す。
  * - 開発ビルド（__DEV__）またはモック時は常にテストID
- * - 本番ビルドでは env の本番ID。未設定ならテストIDにフォールバック（誤課金・クラッシュ回避）
+ * - 本番ビルドでは admob.config.json の本番ID。未設定ならテストIDにフォールバック（誤課金・クラッシュ回避）
  */
 export function getBannerAdUnitId(): string {
-  if (__DEV__ || IS_MOCK) return TEST_BANNER_UNIT_ID;
-  const prodUnitId = Platform.OS === 'ios' ? ENV.admobBannerIos : ENV.admobBannerAndroid;
-  return prodUnitId || TEST_BANNER_UNIT_ID;
+  return resolveAdUnitId('banner', adPlatform, __DEV__ || IS_MOCK);
 }
 
 /**
  * インタースティシャル（全画面）広告ユニットIDを返す。方針はバナーと同じ。
  */
 export function getInterstitialAdUnitId(): string {
-  if (__DEV__ || IS_MOCK) return TEST_INTERSTITIAL_UNIT_ID;
-  const prodUnitId = Platform.OS === 'ios' ? ENV.admobInterstitialIos : ENV.admobInterstitialAndroid;
-  return prodUnitId || TEST_INTERSTITIAL_UNIT_ID;
+  return resolveAdUnitId('interstitial', adPlatform, __DEV__ || IS_MOCK);
 }
 
 /**
