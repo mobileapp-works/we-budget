@@ -10,6 +10,7 @@
     "strict": true,
     "rootDir": ".",
     "jsx": "react-jsx",
-    "types": ["jest"]
+    "types": ["jest"],
+    "resolveJsonModule": true
   }
 }

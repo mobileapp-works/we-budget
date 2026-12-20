@@ -17,10 +17,7 @@ export const ENV = {
   supabaseUrl,
   supabaseAnonKey,
   sentryDsn: process.env.EXPO_PUBLIC_SENTRY_DSN ?? '',
-  admobBannerIos: process.env.EXPO_PUBLIC_ADMOB_BANNER_IOS ?? '',
-  admobBannerAndroid: process.env.EXPO_PUBLIC_ADMOB_BANNER_ANDROID ?? '',
-  admobInterstitialIos: process.env.EXPO_PUBLIC_ADMOB_INTERSTITIAL_IOS ?? '',
-  admobInterstitialAndroid: process.env.EXPO_PUBLIC_ADMOB_INTERSTITIAL_ANDROID ?? '',
+  // AdMob の ID は env ではなく admob.config.json で管理する（src/lib/adUnitIds.ts）
   // Google Sign-In（ネイティブ）。GCP の OAuth クライアントID。
   // webClientId は Supabase の Google プロバイダに登録した「承認済みクライアントID」と一致させる。
   googleWebClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ?? '',
