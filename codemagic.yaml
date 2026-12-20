@@ -73,18 +73,22 @@ workflows:
         script: |
           npx expo prebuild -p ios --no-install
           cd ios && pod repo update && pod install
-      - name: シミュレーター用にビルドする
+      - name: シミュレーターを選んでビルドする
         script: |
+          set -euxo pipefail
+          xcrun simctl list runtimes
+          UDID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; c=[(r,x) for r,l in d.items() if "iOS" in r for x in l if "Pro Max" in x["name"]]; c.sort(key=lambda t:(t[0],t[1]["name"])); print(c[-1][1]["udid"])')
+          echo "UDID=$UDID" >> $CM_ENV
           WS=$(ls -d ios/*.xcworkspace | head -1); SCHEME=$(basename "$WS" .xcworkspace)
-          echo "$WS $SCHEME"
+          echo "$WS $SCHEME $UDID"
           xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -20
+            -destination "id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES ARCHS=arm64 build | tail -20
           ls build/Build/Products/Release-iphonesimulator/
+          lipo -info build/Build/Products/Release-iphonesimulator/*.app/WeBudget || true
       - name: シミュレーターで画面を撮る
         script: |
-          set -x
+          set -eux
           APP=$(ls -d build/Build/Products/Release-iphonesimulator/*.app | head -1)
-          UDID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; c=[x for r,l in d.items() if "iOS" in r for x in l if "Pro Max" in x["name"]]; c.sort(key=lambda x:x["name"]); print(c[-1]["udid"])')
           xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b
           xcrun simctl spawn "$UDID" defaults write -g AppleLanguages -array ja-JP
