@@ -7,7 +7,7 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Screen, Card, SegmentedControl } from '@/components';
 import { useTheme } from '@/hooks/useTheme';
-import { useAuthActions, useSharedAccountAvailability } from '@/hooks';
+import { useAdPrivacyOptions, useAuthActions, useSharedAccountAvailability } from '@/hooks';
 import { usePreferencesStore } from '@/store/preferencesStore';
 import { useToast } from '@/providers/ToastProvider';
 import { spacing, typography, layout, APP_CONFIG } from '@/constants';
@@ -21,6 +21,8 @@ export default function SettingsScreen() {
   const { signOut, deleteAccount } = useAuthActions();
   // 共同口座は記録があるペアにだけ出す（記録のないペアには新しく見せない）。
   const { available: sharedAccountAvailable } = useSharedAccountAvailability();
+  // 広告の同意を後から変える入口。同意が必要な地域（欧州など）のユーザーにだけ出す。
+  const adPrivacy = useAdPrivacyOptions();
 
   const theme = usePreferencesStore((s) => s.theme);
   const setTheme = usePreferencesStore((s) => s.setTheme);
@@ -114,6 +116,13 @@ export default function SettingsScreen() {
             label={t('settings.privacyPolicy')}
             onPress={() => Linking.openURL(APP_CONFIG.privacyPolicyUrl)}
           />
+          {adPrivacy.required ? (
+            <LinkRow
+              icon="options-outline"
+              label={t('settings.adPrivacy')}
+              onPress={() => adPrivacy.open().catch(() => toast.show(t('error.generic'), 'error'))}
+            />
+          ) : null}
           <View style={[styles.versionRow, { borderTopColor: colors.border }]}>
             <Text style={[typography.body, { color: colors.textSecondary }]}>{t('settings.version')}</Text>
             <Text style={[typography.body, { color: colors.textSecondary }]}>{version}</Text>
