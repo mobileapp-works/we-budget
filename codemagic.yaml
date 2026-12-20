@@ -71,6 +71,10 @@ workflows:
         script: npm ci
       - name: iOS のプロジェクトを作る
         script: |
+          # ML Kit はシミュレーター(arm64)用の部品が無いので、撮影用ビルドではリンクしない（レシート読み取りは撮影に使わない）
+          cat > react-native.config.js <<'JS'
+          module.exports = { dependencies: { '@react-native-ml-kit/text-recognition': { platforms: { ios: null } } } };
+          JS
           npx expo prebuild -p ios --no-install
           cd ios && pod repo update && pod install
       - name: シミュレーターを選んでビルドする
