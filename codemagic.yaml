@@ -50,3 +50,127 @@ workflows:
         # 上げるだけ。TestFlight の外部テストや審査には出さない
         submit_to_testflight: false
         submit_to_app_store: false
+
+  # このワークフローは使い捨てのブランチ chore/iap-review-shots だけにある（mainには入れない）。
+  # シミュレーターで「運営を応援する」画面を撮り、App Store Connect のチップ3つに審査用スクリーンショットとして付ける。
+  iap-review-shots:
+    name: 課金の審査用スクリーンショットを撮って上げる
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    integrations:
+      app_store_connect: asc-api-key
+    environment:
+      node: 22
+      xcode: 26.4
+      cocoapods: default
+      vars:
+        EXPO_PUBLIC_REVIEW_SHOTS: "1"
+        EXPO_PUBLIC_USE_MOCK: "true"
+    scripts:
+      - name: 依存を入れる
+        script: npm ci
+      - name: iOS のプロジェクトを作る
+        script: |
+          npx expo prebuild -p ios --no-install
+          cd ios && pod repo update && pod install
+      - name: シミュレーター用にビルドする
+        script: |
+          WS=$(ls -d ios/*.xcworkspace | head -1); SCHEME=$(basename "$WS" .xcworkspace)
+          echo "$WS $SCHEME"
+          xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -20
+          ls build/Build/Products/Release-iphonesimulator/
+      - name: シミュレーターで画面を撮る
+        script: |
+          set -x
+          APP=$(ls -d build/Build/Products/Release-iphonesimulator/*.app | head -1)
+          UDID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; c=[x for r,l in d.items() if "iOS" in r for x in l if "Pro Max" in x["name"]]; c.sort(key=lambda x:x["name"]); print(c[-1]["udid"])')
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl spawn "$UDID" defaults write -g AppleLanguages -array ja-JP
+          xcrun simctl spawn "$UDID" defaults write -g AppleLocale ja_JP
+          xcrun simctl shutdown "$UDID"; xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
+          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl privacy "$UDID" grant notifications com.mobileappworks.webudget || true
+          xcrun simctl launch "$UDID" com.mobileappworks.webudget
+          mkdir -p /tmp/iapshots
+          # アプリが自分で 6秒後に「運営を応援する」へ移る
+          sleep 5;  xcrun simctl io "$UDID" screenshot /tmp/iapshots/home.png
+          sleep 12; xcrun simctl io "$UDID" screenshot /tmp/iapshots/support.png
+          sleep 6;  xcrun simctl io "$UDID" screenshot /tmp/iapshots/support2.png
+          sips -g pixelWidth -g pixelHeight /tmp/iapshots/*.png
+      - name: App Store Connect のチップに審査用スクリーンショットを付ける
+        script: |
+          python3 -m pip install --quiet --break-system-packages pyjwt cryptography || python3 -m pip install --quiet --user pyjwt cryptography
+          python3 - <<'PY'
+          import hashlib, json, os, re, textwrap, time, urllib.request, urllib.error
+          import jwt
+          def resolve(v):
+              v = v.strip()
+              if v.startswith("@file:"):
+                  return open(os.path.expanduser(v[len("@file:"):])).read()
+              if v.startswith("@env:"):
+                  return resolve(os.environ[v[len("@env:"):]])
+              return v
+          raw = resolve(os.environ["APP_STORE_CONNECT_PRIVATE_KEY"]).replace("\\n", "\n")
+          kid = resolve(os.environ["APP_STORE_CONNECT_KEY_IDENTIFIER"])
+          iss = resolve(os.environ["APP_STORE_CONNECT_ISSUER_ID"])
+          body = re.sub(r"\s+", "", re.sub(r"-----(BEGIN|END) [A-Z ]*PRIVATE KEY-----", "", raw))
+          pem = "-----BEGIN PRIVATE KEY-----\n" + "\n".join(textwrap.wrap(body, 64)) + "\n-----END PRIVATE KEY-----\n"
+          now = int(time.time())
+          token = jwt.encode({"iss": iss, "iat": now, "exp": now + 1200, "aud": "appstoreconnect-v1"}, pem, algorithm="ES256", headers={"kid": kid})
+          def api(method, path, data=None):
+              req = urllib.request.Request("https://api.appstoreconnect.apple.com" + path, method=method,
+                  data=json.dumps(data).encode() if data is not None else None,
+                  headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"})
+              try:
+                  with urllib.request.urlopen(req) as r:
+                      t = r.read()
+                      return json.loads(t) if t else {}
+              except urllib.error.HTTPError as e:
+                  print(method, path, e.code, e.read().decode()[:800]); raise
+          WANT = {"com.mobileappworks.webudget.tip.small", "com.mobileappworks.webudget.tip.medium", "com.mobileappworks.webudget.tip.large"}
+          path = "/tmp/iapshots/support2.png"
+          # アプリ内購入はブラウザで登録中のことがあるので、3つそろうまで最大10分待つ
+          for wait in range(20):
+              items = api("GET", "/v1/apps/6783528868/inAppPurchasesV2?limit=50").get("data", [])
+              found = {x["attributes"]["productId"]: x["id"] for x in items if x["attributes"]["productId"] in WANT}
+              print("found", found)
+              if len(found) == len(WANT):
+                  break
+              time.sleep(30)
+          for pid, iap in sorted(found.items()):
+              cur = api("GET", f"/v2/inAppPurchases/{iap}/appStoreReviewScreenshot")
+              if cur.get("data"):
+                  api("DELETE", f"/v1/inAppPurchaseAppStoreReviewScreenshots/{cur['data']['id']}")
+                  time.sleep(15)
+              blob = open(path, "rb").read()
+              name = f"review-{iap}-{int(time.time())}.png"
+              res = None
+              for attempt in range(6):
+                  try:
+                      res = api("POST", "/v1/inAppPurchaseAppStoreReviewScreenshots", {"data": {
+                          "type": "inAppPurchaseAppStoreReviewScreenshots",
+                          "attributes": {"fileName": name, "fileSize": len(blob)},
+                          "relationships": {"inAppPurchaseV2": {"data": {"type": "inAppPurchases", "id": iap}}}}})
+                      break
+                  except urllib.error.HTTPError:
+                      time.sleep(20 * (attempt + 1))
+              if res is None:
+                  raise SystemExit(f"could not create screenshot for {iap}")
+              sid = res["data"]["id"]
+              for op in res["data"]["attributes"]["uploadOperations"]:
+                  chunk = blob[op["offset"]: op["offset"] + op["length"]]
+                  req = urllib.request.Request(op["url"], method=op["method"], data=chunk,
+                      headers={h["name"]: h["value"] for h in op["requestHeaders"]})
+                  urllib.request.urlopen(req).read()
+              api("PATCH", f"/v1/inAppPurchaseAppStoreReviewScreenshots/{sid}", {"data": {
+                  "type": "inAppPurchaseAppStoreReviewScreenshots", "id": sid,
+                  "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(blob).hexdigest()}}})
+              print("uploaded", pid, iap, len(blob))
+          if len(found) != len(WANT):
+              raise SystemExit("not all tip products exist yet: " + ", ".join(sorted(WANT - set(found))))
+          PY
+    artifacts:
+      - /tmp/iapshots/*.png

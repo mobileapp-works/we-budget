@@ -11,6 +11,7 @@ import { useSession, usePushRegistration, useAppStateSync } from '@/hooks';
 import { useTheme } from '@/hooks/useTheme';
 import { usePreferencesStore } from '@/store/preferencesStore';
 import '@/lib/i18n'; // i18n の初期化（副作用）
+import { REVIEW_SHOTS } from '@/lib/reviewShots';
 
 function RootNavigator() {
   const { data: session, isLoading } = useSession();
@@ -46,6 +47,13 @@ function RootNavigator() {
       router.replace('/(tabs)');
     }
   }, [session, isLoading, segments, router]);
+
+  // 審査用スクリーンショットのビルドでは、ログイン後に自分で「運営を応援する」へ移る
+  useEffect(() => {
+    if (!REVIEW_SHOTS || !session) return;
+    const t = setTimeout(() => router.push('/support'), 6000);
+    return () => clearTimeout(t);
+  }, [session, router]);
 
   // セッション確認中はスプラッシュ相当のローディング
   if (isLoading) {

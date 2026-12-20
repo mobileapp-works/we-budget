@@ -20,6 +20,7 @@ import type {
   UUID,
 } from '@/types/models';
 import { DEFAULT_CATEGORIES } from '@/constants';
+import { REVIEW_SHOTS } from '@/lib/reviewShots';
 import {
   roundMoney,
   calculateBudgetUsage,
@@ -243,6 +244,8 @@ function seed(): MockState {
 }
 
 state = seed();
+// 審査用スクリーンショットのビルドではデモユーザーでログイン済みにする
+if (REVIEW_SHOTS) state.currentUserId = ME;
 
 // --- ヘルパー ---
 function profileOf(id: UUID | null): Profile | null {

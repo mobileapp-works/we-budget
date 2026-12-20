@@ -13,10 +13,11 @@
 import { useEffect } from 'react';
 import { adsSupported } from '@/lib/ads';
 import { preloadInterstitial } from '@/lib/interstitial';
+import { REVIEW_SHOTS } from '@/lib/reviewShots';
 
 export function useAdsInit(): void {
   useEffect(() => {
-    if (!adsSupported) return;
+    if (!adsSupported || REVIEW_SHOTS) return;
 
     let cancelled = false;
 

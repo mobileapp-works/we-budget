@@ -19,8 +19,10 @@ import { BottomTabBarHeightContext } from '@react-navigation/bottom-tabs';
 import { useTheme } from '@/hooks/useTheme';
 import { layout, typography } from '@/constants';
 import { adsSupported } from '@/lib/ads';
+import { REVIEW_SHOTS } from '@/lib/reviewShots';
 
 export function BannerAdSlot() {
+  if (REVIEW_SHOTS) return null;
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   // タブナビゲーター内ではタブバーが下端の安全域を確保するため 0。

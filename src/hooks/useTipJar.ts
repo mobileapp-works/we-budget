@@ -8,6 +8,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { loadIap } from '@/lib/iap';
+import { REVIEW_SHOTS, REVIEW_TIPS } from '@/lib/reviewShots';
 import { TIP_PRODUCT_IDS, isTipProductId, sortTipProducts, toTipProduct, type TipProduct } from '@/lib/tip';
 
 export type TipJarStatus = 'unsupported' | 'loading' | 'ready' | 'error';
@@ -40,6 +41,15 @@ export function useTipJar(): UseTipJarResult {
 
   useEffect(() => {
     mounted.current = true;
+    if (REVIEW_SHOTS) {
+      setProducts(
+        REVIEW_TIPS.map((p) => toTipProduct({ id: p.productId, displayPrice: p.displayPrice, price: p.price, displayName: p.title })).filter(
+          (p): p is TipProduct => p !== null
+        )
+      );
+      setStatus('ready');
+      return;
+    }
     const iap = loadIap();
     if (!iap) {
       setStatus('unsupported');
