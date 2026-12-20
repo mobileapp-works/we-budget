@@ -108,6 +108,7 @@ export default function SettingsScreen() {
         {/* アプリについて */}
         <SectionTitle title={t('settings.about')} />
         <Card style={styles.linkCard}>
+          <LinkRow icon="heart-outline" label={t('settings.support')} onPress={() => router.push('/support')} />
           <LinkRow
             icon="shield-checkmark-outline"
             label={t('settings.privacyPolicy')}
