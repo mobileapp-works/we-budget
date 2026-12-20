@@ -61,3 +61,13 @@ export function formatMonth(date: ISODate | Date = new Date(), locale = 'ja'): s
   const d = dayjs(date);
   return locale.startsWith('ja') ? d.format('YYYY年M月') : d.format('MMMM YYYY');
 }
+
+const JA_WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'] as const;
+const EN_WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
+
+/** 履歴の日付見出し（例: 12月15日（火） / Tue, Dec 15）。 */
+export function formatDayHeader(date: ISODate | Date, locale = 'ja'): string {
+  const d = dayjs(date);
+  if (locale.startsWith('ja')) return `${d.format('M月D日')}（${JA_WEEKDAYS[d.day()]}）`;
+  return `${EN_WEEKDAYS[d.day()]}, ${d.format('MMM D')}`;
+}

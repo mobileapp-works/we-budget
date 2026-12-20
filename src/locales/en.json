@@ -114,7 +114,8 @@
     "emptyTitle": "No expenses this month yet",
     "emptyBody": "Snap a receipt or enter manually — it's quick. Past months are in History.",
     "record": "Record expense",
-    "invitePartnerCta": "Invite your partner to manage together"
+    "invitePartnerCta": "Invite your partner to manage together",
+    "variableAwaitingTitle": "Fixed costs waiting for this month's amount"
   },
   "expense": {
     "addTitle": "Add expense",
@@ -162,6 +163,16 @@
     "historyTitle": "Expense history",
     "filterByCategory": "Filter by category",
     "allCategories": "All",
+    "monthTotal": "Total for this month",
+    "filteredTotal": "Total of filtered expenses",
+    "monthTotalOf": "Month total {{amount}}",
+    "expenseCount_one": "{{count}} expense",
+    "expenseCount_other": "{{count}} expenses",
+    "filterByPayer": "Filter by who paid",
+    "allPayers": "Everyone",
+    "clearFilter": "Clear filters",
+    "filteredEmptyTitle": "No matching expenses",
+    "filteredEmptyBody": "Clear the filters, or switch months with the arrows above.",
     "recordedBy": "Recorded by",
     "emptyTitle": "No expenses this month",
     "emptyBody": "Switch months with the arrows above, or record one from the button below.",
@@ -232,7 +243,17 @@
     "enterThisMonth": "Enter this month",
     "deleteConfirm": "Delete this fixed cost? Existing expense records will remain.",
     "emptyTitle": "Register fixed costs",
-    "emptyBody": "Add rent or utilities to automate monthly entries."
+    "emptyBody": "Add rent or utilities to automate monthly entries.",
+    "edit": "Edit fixed cost",
+    "editHint": "Tap to edit, long-press to delete",
+    "editNote": "Changes apply from the next posting. Expenses already recorded stay as they are.",
+    "offerThisMonthTitle": "Record this month too?",
+    "offerThisMonthBody": "This month's automatic posting (midnight on {{date}}) has already run, so this month won't be posted automatically. Record {{amount}} as an expense on {{date}}?\nIf you skip it, it will be posted automatically from next month.",
+    "offerThisMonthYes": "Record",
+    "offerThisMonthNo": "Skip",
+    "recordedThisMonth": "Recorded this month's entry",
+    "alreadyRecorded": "This month's entry is already recorded",
+    "alreadyEnteredThisMonth": "This month's amount for this fixed cost is already entered. To change it, edit this month's expense from History."
   },
   "budget": {
     "title": "Budget",
@@ -318,6 +339,8 @@
     "account": "Account",
     "about": "About",
     "privacyPolicy": "Privacy policy",
+    "adPrivacy": "Ad privacy choices",
+    "support": "Support the developer",
     "version": "Version",
     "profile": "Profile",
     "categories": "Categories",
@@ -378,5 +401,24 @@
     "telecom": "Telecom",
     "medical": "Medical",
     "other": "Other"
+  },
+  "support": {
+    "title": "Support the developer",
+    "headline": "Support WeBudget",
+    "body": "WeBudget is built and run by an independent developer. If you enjoy the app, a tip would mean a lot. Tips go toward developing and running the app.",
+    "note": "Tips are optional. Tipping doesn't change any features or what you see (including ads). It's a one-time payment and never renews.",
+    "tierSmall": "Small tip",
+    "tierMedium": "Medium tip",
+    "tierLarge": "Large tip",
+    "buy": "Tip",
+    "buyA11y": "Tip {{name}} ({{price}})",
+    "thanks": "Thank you so much for your support!",
+    "pending": "Your payment is pending. The store will let you know when it completes.",
+    "failed": "The payment couldn't be completed. Please try again later.",
+    "unsupportedTitle": "Not available here",
+    "unsupportedBody": "Tips are available in the app installed from the App Store.",
+    "emptyTitle": "Coming soon",
+    "emptyBody": "Tips aren't available just yet.",
+    "legal": "Payment is charged to your store account."
   }
 }

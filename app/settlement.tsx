@@ -11,6 +11,7 @@ import {
   useSettlementActions,
   useSharedEntries,
   useSharedExpenses,
+  useSharedAccountAvailability,
   useSplitRatio,
   useLocale,
 } from '@/hooks';
@@ -34,6 +35,8 @@ export default function SettlementScreen() {
   // 共同口座から精算する際の残高不足警告用（キャッシュ済みなら追加通信なし）。
   const sharedEntriesQuery = useSharedEntries();
   const sharedExpensesQuery = useSharedExpenses();
+  // 「共同口座から精算」は共同口座の記録があるペアにだけ出す。
+  const { available: sharedAccountAvailable } = useSharedAccountAvailability();
 
   const isPaired = session.pair.user2Id !== null;
   const balance = balanceQuery.data;
@@ -134,14 +137,18 @@ export default function SettlementScreen() {
                   {formatCurrency(balance.settlementAmount, balance.currency, locale)}
                 </Text>
                 <Button title={t('settlement.settleButton')} onPress={confirmSettle} loading={settle.isPending} />
-                <View style={{ height: spacing.sm }} />
-                <Button
-                  title={t('settlement.settleFromSharedButton')}
-                  variant="secondary"
-                  left={<Ionicons name="wallet-outline" size={18} color={colors.textPrimary} />}
-                  onPress={confirmSettleFromShared}
-                  loading={settleFromShared.isPending}
-                />
+                {sharedAccountAvailable ? (
+                  <>
+                    <View style={{ height: spacing.sm }} />
+                    <Button
+                      title={t('settlement.settleFromSharedButton')}
+                      variant="secondary"
+                      left={<Ionicons name="wallet-outline" size={18} color={colors.textPrimary} />}
+                      onPress={confirmSettleFromShared}
+                      loading={settleFromShared.isPending}
+                    />
+                  </>
+                ) : null}
               </Card>
             ) : (
               <Card style={styles.balanceCard}>

@@ -3,7 +3,7 @@
     "name": "WeBudget",
     "slug": "we-budget",
     "scheme": "webudget",
-    "version": "1.0.1",
+    "version": "1.1.0",
     "runtimeVersion": {
       "policy": "appVersion"
     },
@@ -121,6 +121,7 @@
         }
       ],
       "expo-apple-authentication",
+      "expo-iap",
       [
         "@react-native-google-signin/google-signin",
         {
@@ -130,8 +131,6 @@
       [
         "react-native-google-mobile-ads",
         {
-          "androidAppId": "ca-app-pub-3940256099942544~3347511713",
-          "iosAppId": "ca-app-pub-8248522648812637~2311037362",
           "skAdNetworkItems": [
             "cstr6suwn9.skadnetwork",
             "4fzdc2evr5.skadnetwork",

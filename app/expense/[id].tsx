@@ -15,6 +15,7 @@ import {
   useSettlementActions,
   useSharedEntries,
   useSharedExpenses,
+  useSharedAccountAvailability,
 } from '@/hooks';
 import { useTheme } from '@/hooks/useTheme';
 import { useToast } from '@/providers/ToastProvider';
@@ -78,6 +79,8 @@ export default function ExpenseDetailScreen() {
   // 共同口座から精算する際の残高不足警告用（キャッシュ済みなら追加通信なし）。
   const sharedEntriesQuery = useSharedEntries();
   const sharedExpensesQuery = useSharedExpenses();
+  // 「共同口座から精算」は共同口座の記録があるペアにだけ出す。
+  const { available: sharedAccountAvailable } = useSharedAccountAvailability();
   const baseCurrency = session.pair.baseCurrency;
 
   // この立替を共同口座払いに切り替える＝立替者へ共同口座から払い戻し、貸し借りから外す。
@@ -217,7 +220,7 @@ export default function ExpenseDetailScreen() {
                   </Text>
                 </>
               ) : null}
-              {canSettleFromShared ? (
+              {canSettleFromShared && sharedAccountAvailable ? (
                 <>
                   <Button
                     title={t('expense.settleFromShared')}
