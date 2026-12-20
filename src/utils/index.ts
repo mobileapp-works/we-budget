@@ -6,3 +6,5 @@ export * from './date';
 export * from './validation';
 export * from './receipt';
 export * from './ocrRows';
+export * from './history';
+export * from './fixedCost';
