@@ -23,7 +23,9 @@ workflows:
       groups:
         - expo
       node: 22
-      xcode: latest
+      # latest だと Xcode 27 系が選ばれ、Expo SDK 54 の Pods（対応OSが iOS 15 未満のもの）がエラーで止まる（2026-12-20）。
+      # SDK を上げるまでは Xcode 26 系に固定する（kuji-app・readstock と同じ）
+      xcode: 26.4
       cocoapods: default
     cache:
       cache_paths:
